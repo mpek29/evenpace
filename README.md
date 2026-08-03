@@ -95,6 +95,8 @@ npm run start           # Expo dev server, scan the QR with Expo Go
 npm run verify           # format, lint, types, tests: what CI runs
 ```
 
+On WSL, Expo Go on a physical device can't reach WSL2's isolated network: enable [WSL2 mirrored networking](https://learn.microsoft.com/windows/wsl/networking#mirrored-mode-networking) (needs `wsl --shutdown` to apply), or run `npx expo start --tunnel` (needs a free ngrok account).
+
 | Command                 | What it does                                                        |
 | ----------------------- | ------------------------------------------------------------------- |
 | `npm run typecheck`     | `tsc --noEmit`                                                      |
