@@ -1,0 +1,9 @@
+# Normalise line endings so Windows/WSL checkouts stay byte-identical in CI.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ttf binary
+*.otf binary

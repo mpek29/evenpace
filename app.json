@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "EvenPace",
+    "slug": "evenpace",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon/icon-master-512.png",
+    "scheme": "evenpace",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#111111",
+    "primaryColor": "#111111",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/icon/icon-master-512.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#111111"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "io.github.mpek29.evenpace",
+      "infoPlist": {
+        "UIBackgroundModes": []
+      }
+    },
+    "android": {
+      "package": "io.github.mpek29.evenpace",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon/adaptive-icon-foreground.png",
+        "backgroundColor": "#111111"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": ["expo-font"],
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    }
+  }
+}

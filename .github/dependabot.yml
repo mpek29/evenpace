@@ -1,0 +1,67 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(deps)'
+    ignore:
+      # expo, react, react-native and the react-navigation/react-native-*
+      # packages have to move together, resolved through `expo install`
+      # against the SDK version, not bumped independently by a bot. A major
+      # here that goes green in CI can still be incompatible on-device.
+      #
+      # Lift these deliberately, by running `npx expo install --check` for a
+      # new SDK. Nothing here blocks patch or minor updates.
+      - dependency-name: expo
+        update-types: ['version-update:semver-major']
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-native
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@react-navigation/*'
+        update-types: ['version-update:semver-major']
+
+      # jest-expo pins its own internal jest-environment-* packages to the
+      # Jest 29 line (see ADR-less note in jest.config.js history: Jest 30's
+      # jest-runtime calls a jest-mock API jest-expo's bundled 29.x
+      # environment does not implement). A major jest bump here goes green
+      # in isolation and fails at `npm run test` with an opaque
+      # "_moduleMocker.clearMocksOnScope is not a function" the moment
+      # jest-expo installs its own jest-mock 29.x underneath it.
+      #
+      # Lift together with jest-expo, once jest-expo supports Jest 30.
+      - dependency-name: jest
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/jest'
+        update-types: ['version-update:semver-major']
+
+      # TypeScript is pinned to the version Expo's own scaffold generates
+      # (`expo/tsconfig.base` and the SDK's own type packages are tested
+      # against it). Minor and patch updates still come through.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+    groups:
+      dev-tooling:
+        patterns:
+          - '@commitlint/*'
+          - 'eslint*'
+          - 'prettier*'
+          - 'husky'
+          - 'lint-staged'
+        update-types: [minor, patch]
+      testing:
+        patterns:
+          - '@testing-library/*'
+          - 'jest-expo'
+          - 'react-test-renderer'
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: 'chore(ci)'

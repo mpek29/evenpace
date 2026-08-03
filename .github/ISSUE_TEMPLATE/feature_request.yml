@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest something the app should do.
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        V1 is running only, on purpose: the domain model is built to grow
+        into open-water swimming, cycling and triathlon, but adding a sport
+        it does not yet cover is a bigger change than adding a screen. Say
+        which kind of change you mean.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do that the app does not support?
+      description: Describe the situation, not the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you have in mind
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you have tried or considered instead

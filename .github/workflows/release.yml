@@ -1,0 +1,117 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    env:
+      # Read in `if:` conditions, which cannot test the secrets context directly.
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+      APPLE_ASC_API_KEY: ${{ secrets.APPLE_ASC_API_KEY }}
+      APPLE_ASC_KEY_ID: ${{ secrets.APPLE_ASC_KEY_ID }}
+      APPLE_ASC_ISSUER_ID: ${{ secrets.APPLE_ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # A tagged build is not the place to discover a lint error.
+      - name: Verify
+        run: npm run verify
+
+      - name: Refuse to release a tag that disagrees with package.json version
+        id: meta
+        run: |
+          tagged="${GITHUB_REF_NAME#v}"
+          declared="$(node -p 'require("./package.json").version')"
+          if [ "$tagged" != "$declared" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match package.json version $declared"
+            exit 1
+          fi
+          echo "version=$declared" >> "$GITHUB_OUTPUT"
+
+      # Installable files are the whole point of this job, and EAS Build is
+      # the only leg of it that costs real credentials. A release without
+      # them should fail here, loudly, rather than an hour into a build.
+      - name: Refuse to release without EAS credentials
+        if: env.EXPO_TOKEN == ''
+        run: |
+          echo '::error::EXPO_TOKEN is required to build with EAS.'
+          echo 'Create one at https://expo.dev/accounts/[account]/settings/access-tokens'
+          echo 'and add it under Settings, Secrets and variables, Actions.'
+          exit 1
+
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      # `--wait` blocks until EAS finishes; `--output` downloads the signed
+      # binary straight to the runner, no separate download step needed.
+      - name: Build Android (.apk)
+        run: eas build --platform android --profile preview --non-interactive --wait --output ./evenpace-${{ steps.meta.outputs.version }}-android.apk
+
+      - name: Build iOS (.ipa)
+        run: eas build --platform ios --profile preview --non-interactive --wait --output ./evenpace-${{ steps.meta.outputs.version }}-ios.ipa
+
+      # Store submission is the project's next phase, not this one (see ADR
+      # 0005), so it is opt-in per platform rather than required. A release
+      # without these secrets still ships both install files.
+      - name: Submit to the Play Store's internal track
+        if: env.GOOGLE_SERVICE_ACCOUNT_KEY != ''
+        run: |
+          echo "$GOOGLE_SERVICE_ACCOUNT_KEY" > ./google-service-account.json
+          eas submit --platform android --profile production --non-interactive --path ./evenpace-${{ steps.meta.outputs.version }}-android.apk
+
+      - name: Submit to TestFlight
+        if: env.APPLE_ASC_API_KEY != '' && env.APPLE_ASC_KEY_ID != '' && env.APPLE_ASC_ISSUER_ID != ''
+        env:
+          EXPO_ASC_API_KEY_PATH: ./apple-asc-api-key.p8
+          EXPO_ASC_KEY_ID: ${{ secrets.APPLE_ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.APPLE_ASC_ISSUER_ID }}
+        run: |
+          echo "$APPLE_ASC_API_KEY" > "$EXPO_ASC_API_KEY_PATH"
+          eas submit --platform ios --profile production --non-interactive --path ./evenpace-${{ steps.meta.outputs.version }}-ios.ipa
+
+      # The zips are the whole distribution, so the instructions travel with
+      # them. Anyone landing on a release page from a link has everything
+      # they need without opening the repository.
+      #
+      # Each paragraph below is one long line on purpose. GitHub renders
+      # release bodies the way it renders issues and comments, where a
+      # single newline is a line break rather than a space.
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            evenpace-${{ steps.meta.outputs.version }}-android.apk
+            evenpace-${{ steps.meta.outputs.version }}-ios.ipa
+          generate_release_notes: true
+          body: |
+            A personalised training plan for the pace you're chasing: a race, a target time and a start date turned into a week-by-week plan with a pace on every session.
+
+            ## Install
+
+            ### Android
+
+            Download `evenpace-${{ steps.meta.outputs.version }}-android.apk`, open it on the device, and allow installs from this source if asked.
+
+            ### iOS
+
+            Download `evenpace-${{ steps.meta.outputs.version }}-ios.ipa`. This build uses internal (ad hoc) distribution, which means your device's UDID needs to be registered with the Apple Developer account it was signed against before it will install; it is not a store install file. See [ADR 0005](https://github.com/${{ github.repository }}/blob/main/docs/adr/0005-eas-build-for-release-artifacts.md) for why.
+
+            ### Then
+
+            EvenPace is not yet on the App Store or Play Store. See [CONTRIBUTING.md](https://github.com/${{ github.repository }}/blob/main/CONTRIBUTING.md#releasing) for how that gets turned on.

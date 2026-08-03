@@ -1,0 +1,60 @@
+name: Bug report
+description: Something misbehaves, other than a training plan looking wrong.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If a generated plan itself looks off (wrong pace, wrong phase, wrong
+        number of weeks), use the **Plan looks wrong** template instead. It
+        asks for the inputs that actually let someone reproduce it.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the app, no active plan
+        2. Tap "Créer un plan d'entraînement"
+        3. …
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iOS
+        - Android
+        - Both
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version
+      placeholder: iOS 18.1 / Android 15

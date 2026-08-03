@@ -1,0 +1,37 @@
+name: Plan looks wrong
+description: A generated training plan has a wrong pace, phase or week count.
+title: 'fix(core): '
+labels: ['plan-generation']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the domain logic the app is built around, so it is held to a
+        90%/80% test-coverage floor on purpose. The fastest fix starts with
+        the exact inputs that produced the wrong output: they turn straight
+        into a `generate-plan.test.ts` case.
+
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Wizard inputs
+      description: Race distance, target time (or "no chrono"), start date, race date, VMA, fitness level, chosen training days.
+      placeholder: |
+        10 km, target 45'00", start 2026-08-02, race 2026-09-13, VMA 14.79 km/h,
+        "A fond, A fond !", lundi/mercredi/vendredi
+    validations:
+      required: true
+
+  - type: textarea
+    id: got
+    attributes:
+      label: What the plan showed
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead, and why
+    validations:
+      required: true
