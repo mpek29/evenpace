@@ -5,6 +5,8 @@
  */
 export const colors = {
   ink: '#111111',
+  /** The splash frame's own background, a hair darker than `ink`: `#0d0d0d`, not `#111`. */
+  splash: '#0d0d0d',
   cream: '#F1EEE8',
   canvas: '#e9e6df',
   white: '#FFFFFF',

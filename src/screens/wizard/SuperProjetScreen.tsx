@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import {
@@ -27,13 +28,12 @@ export function SuperProjetScreen({ navigation }: Props) {
 
   return (
     <View style={styles.screen}>
+      {/* Overrides App.tsx's default "dark" style; dark icons would be invisible here. */}
+      <StatusBar style="light" />
       <ImageSlot placeholder="hero action shot" style={styles.hero}>
         <View style={styles.crumbOverlay}>
-          <StepCrumb
-            groups={WIZARD_GROUPS}
-            activeIndex={OBJECTIF_GROUP_INDEX}
-            onBack={() => navigation.goBack()}
-          />
+          {/* No back arrow on this step in the design: it's a celebratory recap, forward-only. */}
+          <StepCrumb groups={WIZARD_GROUPS} activeIndex={OBJECTIF_GROUP_INDEX} />
         </View>
 
         <AppText variant="display" color={colors.white} style={styles.title}>
