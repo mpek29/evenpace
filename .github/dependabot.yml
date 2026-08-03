@@ -43,6 +43,26 @@ updates:
       # against it). Minor and patch updates still come through.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+
+      # eslint-config-expo bundles its own eslint-plugin-react, capped at
+      # ESLint 9 (see eslint-plugin-react's own peerDependencies). ESLint 10
+      # changed the rule-context API eslint-plugin-react reads the React
+      # version from, so `npm run lint` throws
+      # "contextOrFilename.getFilename is not a function" on every file the
+      # moment ESLint 10 is installed, confirmed by CI on this exact bump.
+      #
+      # Lift once eslint-config-expo ships an eslint-plugin-react built for
+      # ESLint 10.
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+
+      # react-test-renderer is published in lockstep with react and declares
+      # a peer on its own exact version (react-test-renderer@19.2.8 requires
+      # react "^19.2.8"), not a compatible range. Bumping it alone, ahead of
+      # `react`, makes `npm ci` fail with a peer conflict, confirmed by CI on
+      # exactly this bump. Bump it by hand alongside `react`, to the same
+      # version, instead of leaving it to Dependabot.
+      - dependency-name: react-test-renderer
     groups:
       dev-tooling:
         patterns:
@@ -56,7 +76,6 @@ updates:
         patterns:
           - '@testing-library/*'
           - 'jest-expo'
-          - 'react-test-renderer'
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
