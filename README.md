@@ -95,7 +95,52 @@ npm run start           # Expo dev server, scan the QR with Expo Go
 npm run verify           # format, lint, types, tests: what CI runs
 ```
 
-On WSL, Expo Go on a physical device can't reach WSL2's isolated network: enable [WSL2 mirrored networking](https://learn.microsoft.com/windows/wsl/networking#mirrored-mode-networking) (needs `wsl --shutdown` to apply), or run `npx expo start --tunnel` (needs a free ngrok account).
+### Running on a physical device from WSL
+
+Expo Go on a phone can't reach WSL2's isolated network directly. Three fixes, in order of preference:
+
+**1. Mirrored networking** — permanent, one-time WSL restart. Add to `%UserProfile%\.wslconfig` on Windows:
+
+```ini
+[wsl2]
+networkingMode=mirrored
+```
+
+From Windows PowerShell (not inside WSL): `wsl --shutdown`, then reopen your WSL terminal. `npm run start` then just works.
+
+**2. Port proxy** — immediate, no restart, but WSL2's IP changes on every restart so this needs re-running each session. From an **elevated** PowerShell on Windows:
+
+```powershell
+$wslIp = (wsl hostname -I).Trim().Split(' ')[0]
+$lanIp = (Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias 'Wi-Fi').IPAddress  # adjust alias if not Wi-Fi
+netsh interface portproxy delete v4tov4 listenport=8081 listenaddress=0.0.0.0 2>$null
+netsh interface portproxy add v4tov4 listenport=8081 listenaddress=0.0.0.0 connectport=8081 connectaddress=$wslIp
+New-NetFirewallRule -DisplayName "WSL Expo Metro 8081" -Direction Inbound -LocalPort 8081 -Protocol TCP -Action Allow -ErrorAction SilentlyContinue
+Write-Host "Phone connects to: $lanIp"
+```
+
+Then, inside WSL, point Expo at that LAN IP before starting it:
+
+```bash
+REACT_NATIVE_PACKAGER_HOSTNAME=<the LAN IP printed above> npx expo start
+```
+
+On the phone, open Expo Go → "Enter URL manually" → `exp://<that same LAN IP>:8081`.
+
+**3. Tunnel** — `npx expo start --tunnel`. Needs a free ngrok account and `ngrok config add-authtoken ...` first; ngrok no longer offers anonymous tunnels.
+
+### If the dev server crashes or Expo Go shows a stale-file error
+
+Usually means `node_modules` was read while it was still being written (e.g. a second `npm install` ran while a dev server was up), or two Metro bundlers competed for very little RAM. From WSL:
+
+```bash
+pkill -f "expo start"       # stop every running dev server
+rm -rf node_modules
+npm ci                       # clean, reproducible install from package-lock.json
+REACT_NATIVE_PACKAGER_HOSTNAME=<your LAN IP, see above> npx expo start --clear
+```
+
+If the phone reports "Project is incompatible with this version of Expo Go", that's unrelated: update the Expo Go app itself from the Play Store / App Store, since it only supports the current Expo SDK.
 
 | Command                 | What it does                                                        |
 | ----------------------- | ------------------------------------------------------------------- |
