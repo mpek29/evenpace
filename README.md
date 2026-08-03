@@ -34,8 +34,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshot-home.png" alt="Home screen showing today's training session, pace, distance and duration" width="260">
-  <img src="docs/assets/screenshot-wizard.png" alt="Plan creation wizard, rhythm step, with a computed confidence score" width="260">
+  <img src="docs/assets/screenshot-splash.png" alt="Splash screen with the EvenPace wordmark" width="200">
+  <img src="docs/assets/screenshot-home.png" alt="Home screen showing today's training session, pace, distance and duration" width="200">
+  <img src="docs/assets/screenshot-planning.png" alt="Planning screen showing a generated plan split into évaluation and développement phases" width="200">
 </p>
 
 ## What it does

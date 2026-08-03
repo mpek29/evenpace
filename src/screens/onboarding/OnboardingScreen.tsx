@@ -34,7 +34,7 @@ const SLIDES: readonly Slide[] = [
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 60 };
 
-type Props = NativeStackScreenProps<OnboardingStackParamList, 'Onboarding'>;
+type Props = NativeStackScreenProps<OnboardingStackParamList, 'OnboardingSlides'>;
 
 export function OnboardingScreen({ navigation }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);

@@ -31,12 +31,13 @@ export function ImageSlot({ placeholder, children, style, gradient = 'heavy' }: 
       {gradient !== 'none' && (
         <LinearGradient colors={GRADIENT_STOPS[gradient]} style={StyleSheet.absoluteFill} />
       )}
-      {children}
+      {/* Rendered before `children` so a screen's own top-right content, if any, wins the stack. */}
       <View style={styles.briefBadge} pointerEvents="none">
         <Text style={styles.briefText} numberOfLines={1}>
           {placeholder}
         </Text>
       </View>
+      {children}
     </View>
   );
 }
@@ -52,7 +53,7 @@ const styles = StyleSheet.create({
   },
   briefBadge: {
     position: 'absolute',
-    left: 6,
+    right: 6,
     top: 6,
     maxWidth: '70%',
     backgroundColor: 'rgba(0,0,0,0.55)',

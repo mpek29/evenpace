@@ -23,7 +23,10 @@ export function SplashScreen({ navigation }: Props) {
         navigation.reset({
           index: 0,
           routes: [
-            { name: 'Onboarding', params: { screen: hasSeenOnboarding ? 'Login' : 'Onboarding' } },
+            {
+              name: 'Onboarding',
+              params: { screen: hasSeenOnboarding ? 'Login' : 'OnboardingSlides' },
+            },
           ],
         });
       }

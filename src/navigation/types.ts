@@ -1,7 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 export type OnboardingStackParamList = {
-  Onboarding: undefined;
+  OnboardingSlides: undefined;
   Login: undefined;
 };
 
